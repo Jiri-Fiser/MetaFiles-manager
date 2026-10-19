@@ -1,0 +1,28 @@
+<dir xmlns="http://ki.ujep.cz/metafiles"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:spdx="http://spdx.org/rdf/terms#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:vcard="http://www.w3.org/2006/vcard/ns#"
+     xmlns:dcat="http://www.w3.org/ns/dcat#"
+     xmlns:dcterms="http://purl.org/dc/terms/"
+     xmlns:xi="http://www.w3.org/2001/XInclude"
+     xmlns:mfterms="http://ki.ujep.cz/metafiles_terms/"
+
+     project="Test project"
+     manager="Jiří Fišer"
+     policy='{"strictness": {}}'
+     prefix="ds0">
+    <metadata.set>
+        <dc:title>{%localName%}</dc:title>
+        <dc:identifier>{%ark%}</dc:identifier>
+        <dc:date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">{%mtime%}</dc:date>
+        <dc:publisher>
+            <xi:include href="organisations.xml" xpointer="xpointer(//*[@id='ki'])"/>
+        </dc:publisher>
+        <mfterms:metaRules>{%mf_rules%}</mfterms:metaRules>
+    </metadata.set>
+
+    <xi:include href="project1/metafile.xml"
+            xpointer="xmlns(mf=http://ki.ujep.cz/metafiles) xpointer(//mf:dir[1])"/>
+
+</dir>

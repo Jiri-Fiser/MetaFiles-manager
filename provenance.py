@@ -5,12 +5,13 @@ from pathlib import Path
 from typing import Mapping, List, Tuple, Iterable, Union, MutableMapping
 from urllib.parse import urlparse, ParseResult
 from lxml.etree import QName
+from lxml import etree
 
 from ark import ArkIdentifier
 from dict_tools import merge_maplists
 from url_tools import is_absolute_http_url
 from xml_conf import metadata_namespaces
-from xml_tools import qname_to_clark, ElementLike, make_el, set_attr, clark_to_qname
+from xml_tools import qname_to_clark, ElementLike, make_el, set_attr, clark_to_qname, copy_content
 
 import uuid
 
@@ -117,22 +118,22 @@ def  process_agent(child: ElementLike, root_path: Path, ark_map: Mapping[Path, A
     agent_elem = make_el(a_elem, "prov:agent", {}, metadata_namespaces)
     uri = urlparse(child.attrib["uri"]).geturl() if "uri" in child.attrib else random_uri(prefix="urn:uuid:")
 
-    if len(child):
+    if type == "person":
+        person_elem = make_el(agent_elem, "foaf:Person", {}, metadata_namespaces)
+        if "uri" in child.attrib:
+            set_attr(person_elem, "rdf:about", child.attrib["uri"], metadata_namespaces)
+        else:
+            make_el(person_elem, "foaf:name", {}, metadata_namespaces).text = child.text
+    elif type == "software":
+        sw_element = make_el(agent_elem, "prov:SoftwareAgent", {}, metadata_namespaces)
+        if "uri" in child.attrib:
+            set_attr(sw_element, "rdf:about", child.attrib["uri"], metadata_namespaces)
+        else:
+            copy_content(child, sw_element)
+    else:
         for subchild in child:
             agent_elem.append(copy.deepcopy(subchild))
-    else:
-        if type == "person":
-            person_elem = make_el(agent_elem, "foaf:Person", {}, metadata_namespaces)
-            if "uri" in child.attrib:
-                set_attr(person_elem, "rdf:about", child.attrib["uri"], metadata_namespaces)
-            else:
-                make_el(person_elem, "foaf:name", {}, metadata_namespaces).text = child.text
-        elif type == "software":
-            sw_element = make_el(agent_elem, "prov:SoftwareAgent", {}, metadata_namespaces)
-            if "uri" in child.attrib:
-                set_attr(sw_element, "rdf:about", child.attrib["uri"], metadata_namespaces)
-            else:
-                make_el(sw_element, "dcterms:identifier", {}, metadata_namespaces).text = child.text
+
     label = child.attrib["label"] if "label" in child.attrib else "supervizor"
     make_el(a_elem, "rdfs:label", {}, metadata_namespaces).text = label
     yield  uri, qa_elem
@@ -171,7 +172,7 @@ def create_backrefs(target: ArkIdentifier,
     for source in input_elements.keys():
         if not isinstance(source, ArkIdentifier):
             continue
-        resource = target.url() + "#" + activity_id
+        resource = target.url() + activity_id
         el = make_el(None, "prov:wasUsedBy", {"rdf:resource": resource}, metadata_namespaces)
         backref_elements[source].append(el)
 
@@ -203,7 +204,7 @@ def process_activity(el: ElementLike, root_path: Path,
         if QName(child.tag).namespace == metadata_namespaces["dc"]:
             metadata.append(child)
 
-    activity_id:str  = "#activity-" +  "_" + el.attrib["id"]
+    activity_id:str  = "#activity-" + el.attrib["id"]
 
     target_ark_map = create_activity(target_arks, input_elems, agent_elems, metadata, activity_id)
     merge_maplists(result, target_ark_map)
@@ -223,13 +224,13 @@ def process_dc_relation(dc_tag:str, about: str, resource:str, root_path:Path,
     result = defaultdict(list)
     if dc_tag is None:
         return result
-    local_about = is_absolute_http_url(about)
-    local_resource = is_absolute_http_url(resource)
+    local_about = not is_absolute_http_url(about)
+    local_resource = not is_absolute_http_url(resource)
     for target_about, _ in ark_iterator(root_path, (local_about, about), ark_map):
         for resource_about, _ in ark_iterator(root_path, (local_resource, resource), ark_map):
-            if isinstance(local_about, ArkIdentifier):
-                element = make_el(None, dc_tag, {"rdf:resource": resource_about}, metadata_namespaces)
-                result[local_about].append(element)
+            if isinstance(target_about, ArkIdentifier):
+                element = make_el(None, dc_tag, {"rdf:resource": resource_about.url()}, metadata_namespaces)
+                result[target_about].append(element)
     return result
 
 def process_provenance(element:ElementLike, root_path: Path,
@@ -246,8 +247,8 @@ def process_provenance(element:ElementLike, root_path: Path,
             else:
                 raise ValueError("Ambiguous regex pattern")
         elif dc_tag is not None:
-            about = el.attrib[qname_to_clark("rdf:resource", namespaces=metadata_namespaces)]
-            resource = el.attrib[qname_to_clark("rdf:resource", namespaces=metadata_namespaces)]
+            about = el.attrib["about"]
+            resource = el.attrib["resource"]
             result = {}
             result_direct = process_dc_relation(dc_tag, about, resource, root_path, ark_map)
             result_opposite = process_dc_relation(dc_antitag, resource, about, root_path, ark_map)

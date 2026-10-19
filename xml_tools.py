@@ -277,3 +277,8 @@ def split_elements_by_separator(root: ElementLike,
 
         for offset, new_elem in enumerate(new_elements):
             parent.insert(insert_at + offset, new_elem)
+
+def copy_content(source:ElementLike, target:ElementLike):
+    target.text = source.text
+    for child in source:
+        target.append(deepcopy(child))

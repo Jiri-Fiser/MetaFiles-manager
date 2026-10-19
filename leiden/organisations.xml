@@ -1,0 +1,29 @@
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:org="http://www.w3.org/ns/org#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core"
+    xmlns:vcard="http://www.w3.org/2006/vcard/ns#">
+          <org:OrganizationalUnit id="ki">
+            <rdfs:label xml:lang="en">Department of Informatics</rdfs:label>
+            <rdfs:label xml:lang="cs">katedra informatiky</rdfs:label>
+            <org:unitOf>
+              <org:OrganizationalUnit>
+                <rdfs:label xml:lang="en">Faculty of Science</rdfs:label>
+                <rdfs:label xml:lang="cs">Přírodovědecká fakulta</rdfs:label>
+                <org:unitOf>
+                  <org:Organization>
+                    <rdfs:label xml:lang="en">University of J. E. Purkyne</rdfs:label>
+                    <rdfs:label xml:lang="cs">Universita J. E. Purkyně</rdfs:label>
+                    <vcard:hasAddress>
+                      <vcard:Address>
+                        <vcard:locality>Ústí nad Labem</vcard:locality>
+                        <vcard:country-name>Czechia</vcard:country-name>
+                      </vcard:Address>
+                    </vcard:hasAddress>
+                  </org:Organization>
+                </org:unitOf>
+              </org:OrganizationalUnit>
+            </org:unitOf>
+          </org:OrganizationalUnit>
+</rdf:RDF>

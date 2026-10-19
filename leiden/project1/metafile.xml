@@ -1,0 +1,37 @@
+<dir xmlns="http://ki.ujep.cz/metafiles"
+     xmlns:dcterms="http://purl.org/dc/terms/"
+     xmlns:vcard="http://www.w3.org/2006/vcard/ns#"
+     xmlns:dcat="http://www.w3.org/ns/dcat#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:spdx="http://spdx.org/rdf/terms#"
+     xmlns:mfterms="http://ki.ujep.cz/ns/mfterms/"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+
+     pattern="project1"
+     manager="Jiří Fišer"
+     project="Project1">
+         <metadata.append>
+             <dc:description>Example project</dc:description>
+         </metadata.append>
+         <files pattern="**/*"/>
+         <files pattern="**/*.txt">
+             <metadata.set><dcterms:format>text/plain</dcterms:format></metadata.set>
+         </files>
+         <link url="https://github.com/Jiri-Fiser/MetaFiles-manager.git" ark="metafile_indexer_v0.5">
+             <metadata.set><dc:title>Metafile file indexer</dc:title></metadata.set>
+         </link>
+            <provenance>
+                <dcterms:replaces about="new.txt"
+                                  resource="sources/old*.txt"/>
+                <activity id="text-concat">
+                    <input pattern="sources/old*.txt" label="original text"/>
+                    <output file="new.txt"/>
+                    <agent type="person" label="editor">Catherine “Cat” Jones</agent>
+                    <agent type="software" label="GNU coreutils cat">
+                        <dcterms:identifier>cat</dcterms:identifier>
+                        <dcterms:version>9.4</dcterms:version>
+                    </agent>
+                    <dc:description>combined is better than separate</dc:description>
+                </activity>
+            </provenance>
+</dir>

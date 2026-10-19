@@ -168,7 +168,7 @@ def update(naan:str, data_path:Path, metafile:Path, database_uri: str):
 
 if __name__ == "__main__":
     config = ConfigParser()
-    config.read("config_digitech.ini")
+    config.read("leiden.ini")
     ki_naan = config["Storage"]["Naan"]
     location = config[config["Storage"]["Location"]]
     dir_path = Path(location["Path"])
