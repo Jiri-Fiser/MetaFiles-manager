@@ -63,10 +63,10 @@ def make_multi_enum_decoder(enum_map: Mapping[str, Type[Enum]]):
 
 
 class ConflictAction(Enum):
-    IGNORE = "ignore"     # ponechat původní hodnotu (neupdateovat)
-    WARNING = "warning"   # updatovat a zalogovat varování
-    STRICT = "strict"     # vyhodit výjimku (celou operaci zrušit)
-    UPDATE = "update"     # updatovat tiše (default pro nevyjmenované atributy)
+    IGNORE = "ignore"  # Keep the original value (do not update)
+    WARNING = "warning"  # Update and log a warning
+    STRICT = "strict"  # Raise an exception (abort the entire operation)
+    UPDATE = "update"  # Update silently (default for unspecified attributes)
 
 class NameStrategy(Enum):
     FILENAME_HASH_12 = 0
